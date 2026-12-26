@@ -1,5 +1,7 @@
-import pytest
 import sys
+
+import pytest
+
 sys.path.append("/src/")
 
 from src.app import discount
