@@ -37,7 +37,7 @@ jobs:
 
             - name: build docker image
               run: |
-                docker build -t python-app-{{ github.sha::7 }} .
+                docker build -t python-app-${{ github.sha::7 }} .
             
             - name: upload artifact
               uses: actions/upload-artifact@v4
