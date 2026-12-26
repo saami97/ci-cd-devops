@@ -1,28 +1,11 @@
-# Build system configuration
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-# Project metadata
 [project]
-name = "ci-cd-devops"
+name = "cicd-demo"
 version = "1.0.0"
-description = "Python application with GitHub Actions CI/CD"
-requires-python = ">=3.11"
-dependencies = []
 
-# Development dependencies
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "flake8",
-    "build"
-]
-
-# Package discovery
-[tool.setuptools.packages.find]
-where = ["src"]
-
-# Pytest configuration
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["app"]
