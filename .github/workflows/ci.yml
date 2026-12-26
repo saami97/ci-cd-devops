@@ -2,9 +2,9 @@ name: python-app-CICD
 
 on:
     push:
-        branches: ["main", "develop"]
+        branches: ["main", "master"]
     pull_request: 
-        branches: ["main"]
+        branches: ["master"]
     
 jobs:
     build-test:
@@ -38,11 +38,17 @@ jobs:
             - name: build docker image
               run: |
                 docker build -t python-app:${{ github.sha }} .
+
+            - name: export docker image
+              run: |
+                docker save python-app:${{ github.sha }} \
+                -o python-app.tar
+            
             
             - name: upload artifact
               uses: actions/upload-artifact@v4
               with:
-                name: python-artifact
-                path: dist/
+                name: python-docker-image
+                path: python-app.tar
 
 
