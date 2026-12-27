@@ -1,4 +1,4 @@
-name: Deploy Python app
+name: python-app-CD
 
 on:
     push:
