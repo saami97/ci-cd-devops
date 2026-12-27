@@ -31,7 +31,9 @@ jobs:
           id: build_image
           run: |
             IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/python-app:${GITHUB_SHA}
+            echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
             docker build -t $IMAGE .
+            
 
         - name: deploy to DEV
           if: steps.build_image.outcome == 'success'
