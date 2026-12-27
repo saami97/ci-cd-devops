@@ -5,6 +5,7 @@ on:
         branches: ["main", "master"]
     pull_request: 
         branches: ["master"]
+    workflow_call:
     
 jobs:
     build-test:
@@ -38,17 +39,11 @@ jobs:
             - name: build docker image
               run: |
                 docker build -t python-app:${{ github.sha }} .
-
-            - name: export docker image
-              run: |
-                docker save python-app:${{ github.sha }} \
-                -o python-app.tar
-            
             
             - name: upload artifact
               uses: actions/upload-artifact@v4
               with:
-                name: python-docker-image
+                name: python-artifact
                 path: python-app.tar
 
 

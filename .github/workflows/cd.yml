@@ -2,6 +2,30 @@ name: Deploy Python app
 
 on:
     push:
-        branch : ["main", "master"]
+        branches: ["main", "master"]
     pull_request:
-        branch: ["master"]
+        branches: ["master"]
+
+jobs:
+    ci:
+        uses: ./.github/workflows/ci.yml
+        
+    deploy:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        
+        steps:
+        - name: deploy docker 
+          uses: actions/checkout@v2
+          run: |
+            echo "${{ secrets.githubtoken }}" | docker login ghcr.io -u ${{github.actor}} --password-stdin
+            IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/python-app:${GITHUB_SHA}
+            docker build -t $IMAGE .
+            docker push $IMAGE 
+
+        
+
+    
+    
