@@ -32,18 +32,7 @@ jobs:
               run: |
                 pytest -v
 
-            - name: build artifact
-              run: |
-                python -m build
-
             - name: build docker image
               run: |
                 docker build -t python-app:${{ github.sha }} .
-            
-            - name: upload artifact
-              uses: actions/upload-artifact@v4
-              with:
-                name: python-artifact
-                path: python-app.tar
-
 
