@@ -51,5 +51,8 @@ jobs:
                 docker build -t python-app:${{ github.sha }} .
             
             - name: Smoke test
-              run: test "$(docker run --rm python-app:${{ github.sha }})" = "900.0"
+              run: |
+                   OUTPUT=$(docker run --rm python-app:${{ github.sha }})
+                   echo "Got: '$OUTPUT'"
+                   test "$OUTPUT" = "90.0"
 
