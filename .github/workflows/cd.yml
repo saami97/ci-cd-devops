@@ -22,7 +22,7 @@ jobs:
 
         - name: deploy docker
           run: |
-            echo "${{ secrets.githubtoken }}" | docker login ghcr.io -u ${{github.actor}} --password-stdin
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{github.actor}} --password-stdin
             IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/python-app:${GITHUB_SHA}
             docker build -t $IMAGE .
             docker push $IMAGE 
