@@ -1,4 +1,4 @@
-.cicd-py/s
+.cicd-py/
 .venv/
 venv/
 __pycache__/
@@ -7,4 +7,5 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
-.ruff_cache/s
+.ruff_cache/
+src/__pycache__/*

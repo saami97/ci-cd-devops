@@ -1,64 +1,109 @@
 name: python-app-CD
 
 on:
-    push:
-        branches: ["main"]
-    pull_request:
-        branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-    ci:
-        uses: ./.github/workflows/ci.yml
-        secrets: inherit
-        
-    deploy:
-        needs: [ci]
-        runs-on: ubuntu-latest
-        
-        permissions:
-            contents: read
-            packages: write
-            
-        
-        steps:
-        - name: download image
-          uses: actions/download-artifact@v3
-          with:
-            name: docker-image
+  ci:
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
 
-        - name: load image
-          run: | 
-             docker load -i image.tar
+  publish:
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
 
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-        - name: Login to github container registry
-          uses: docker/login-action@v3
-          with:
-            registry: ghcr.io
-            username: ${{ github.actor }}
-            password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push image
+        id: publish
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/python-app:${GITHUB_SHA}"
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
-        - name: tag and push
-          id: build_image
-          run: |
-            IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/python-app:${GITHUB_SHA}
-            echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
-            docker build -t $IMAGE .
-            docker push $IMAGE
+  dev:
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: dev
+    permissions:
+      packages: read
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-    dev:
-      needs: [deploy]
-      uses: ./github/workflows/cd.yml
-      permissions:
-            contents: read
-            packages: write
-      with: 
-        environment: dev
+      - name: Run dev smoke test
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          OUTPUT="$(docker run --rm "$IMAGE")"
+          echo "Got: '$OUTPUT'"
+          test "$OUTPUT" = "90.0"
 
+  qa:
+    needs: [publish, dev]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: qa
+    permissions:
+      packages: read
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Run QA smoke test
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          OUTPUT="$(docker run --rm "$IMAGE")"
+          echo "Got: '$OUTPUT'"
+          test "$OUTPUT" = "90.0"
 
-        
-        
-
-    
-    
+  prod:
+    needs: [publish, qa]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: prod
+    permissions:
+      packages: read
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
