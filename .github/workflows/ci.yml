@@ -1,10 +1,6 @@
 name: python-app-CI
 
 on:
-  push:
-    branches: ["main"]
-  pull_request:
-    branches: ["main"]
   workflow_call:
 
 jobs:
@@ -43,3 +39,5 @@ jobs:
         run: snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      
