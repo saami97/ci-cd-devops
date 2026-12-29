@@ -40,4 +40,12 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-      
+      - name: build code
+        run: |
+          python -m build
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package
+          path: dist/
